@@ -1243,6 +1243,10 @@ function discoveryComponent(data) {
     if(data.map===undefined && unit!=='') {
         component.unit_of_measurement = unit;
         Object.assign(component, discoveryUnits[unit] || {});
+    } else if(data.map===undefined && typeof data.data==='number') {
+        // Numeric register without a unit (heat offset, degree minutes, counters):
+        // give it a state class so Home Assistant graphs it and keeps statistics.
+        component.state_class = /starts|operating time/i.test(data.titel||'') ? 'total_increasing' : 'measurement';
     }
     return component;
 }
